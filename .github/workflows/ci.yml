@@ -32,7 +32,7 @@ jobs:
       - name: Check products
         run: |
           curl --fail http://localhost:3000/api/products |
-          jq -e 'type == "array" and length > 0'
+          jq -e '(.items | type == "array") and (.items | length > 0) and (.total >= 50)'
 
       - name: Check frontend
         run: |

@@ -71,3 +71,45 @@ op signout(): {
 @get
 @operationId("getCurrentUser")
 op getCurrentUser(): User | ErrorResponse;
+model Category {
+  slug: string;
+  name: string;
+}
+
+model Product {
+  id: int32;
+  name: string;
+  description: string;
+  category: string;
+  brand: string;
+  price: Money;
+  stock: int32;
+  available: boolean;
+  imageUrl: string | null;
+}
+
+model ProductList {
+  items: Product[];
+  total: int32;
+  page: int32;
+  pageSize: int32;
+  totalPages: int32;
+}
+
+@route("/api/categories")
+@get
+@operationId("getCategories")
+op getCategories(): Category[] | ErrorResponse;
+
+@route("/api/products")
+@get
+@operationId("getProducts")
+op getProducts(
+  @query category?: string,
+  @query minPrice?: Money,
+  @query maxPrice?: Money,
+  @query available?: boolean,
+  @query search?: string,
+  @query @minValue(1) page?: int32,
+  @query @minValue(1) @maxValue(50) pageSize?: int32
+): ProductList | ErrorResponse;

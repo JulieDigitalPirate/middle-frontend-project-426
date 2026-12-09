@@ -8,6 +8,7 @@ import { connectDatabase } from "./db.js";
 import { schema, components } from "./generated/schema.js";
 import fastifyCookie from "@fastify/cookie";
 import { registerAuth } from "./auth.js";
+import { registerCatalog } from "./catalog.js";
 
 const app = Fastify({
   logger: true,
@@ -33,6 +34,7 @@ app.setErrorHandler((error, request, reply) => {
 const db = await connectDatabase();
 await app.register(fastifyCookie);
 registerAuth(app, db);
+registerCatalog(app, db);
 
 app.addHook("onClose", async () => {
   await db.end();
@@ -60,14 +62,6 @@ app.get(
     return result;
   },
 );
-
-app.get("/api/products", async () => {
-  const { rows } = await db.query(
-    "SELECT * FROM products ORDER BY id",
-  );
-
-  return rows;
-});
 
 await app.register(fastifyStatic, {
   root: path.resolve("frontend/dist"),

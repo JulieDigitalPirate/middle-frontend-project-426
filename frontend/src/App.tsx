@@ -11,6 +11,7 @@ import {
 import AuthForm from "./AuthForm";
 import { getCurrentUser, signout } from "./auth";
 import type { User } from "./auth";
+import CatalogPage from "./CatalogPage";
 
 export default function App() {
   const navigate = useNavigate();
@@ -48,7 +49,9 @@ export default function App() {
       <header>
         <Link to="/">Комплектующие</Link>
         {" | "}
-        <Link to="/catalog">Каталог</Link>
+        <Link to="/catalog" data-testid="nav-catalog">
+          Каталог
+        </Link>
         {" | "}
 
         {user ? (
@@ -90,7 +93,7 @@ export default function App() {
 
           <Route
             path="/catalog"
-            element={<h1>Каталог товаров</h1>}
+            element={<CatalogPage />}
           />
 
           <Route

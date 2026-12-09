@@ -101,8 +101,31 @@ const ComponentsSchemasAuthInput = T.Object({
   email: T.String({ minLength: 1, maxLength: 254, format: 'email' }),
   password: T.String({ minLength: 1, maxLength: 128 })
 })
+const ComponentsSchemasCategory = T.Object({
+  slug: T.String(),
+  name: T.String()
+})
 const ComponentsSchemasHealthResponse = T.Object({
   status: T.Literal('ok')
+})
+const ComponentsSchemasMoney = T.Integer({ format: 'int32', minimum: 0 })
+const ComponentsSchemasProduct = T.Object({
+  id: T.Integer({ format: 'int32' }),
+  name: T.String(),
+  description: T.String(),
+  category: T.String(),
+  brand: T.String(),
+  price: CloneType(ComponentsSchemasMoney),
+  stock: T.Integer({ format: 'int32' }),
+  available: T.Boolean(),
+  imageUrl: T.Union([T.Null(), T.String()])
+})
+const ComponentsSchemasProductList = T.Object({
+  items: T.Array(CloneType(ComponentsSchemasProduct)),
+  total: T.Integer({ format: 'int32' }),
+  page: T.Integer({ format: 'int32' }),
+  pageSize: T.Integer({ format: 'int32' }),
+  totalPages: T.Integer({ format: 'int32' })
 })
 
 const schema = {
@@ -251,10 +274,107 @@ const schema = {
       ])
     }
   },
+  '/api/categories': {
+    GET: {
+      args: T.Void(),
+      data: T.Array(CloneType(ComponentsSchemasCategory), {
+        'x-status-code': '200',
+        'x-content-type': 'application/json'
+      }),
+      error: T.Union([
+        CloneType(ComponentsSchemasApiError, {
+          'x-status-code': '400',
+          'x-content-type': 'application/json'
+        }),
+        CloneType(ComponentsSchemasApiError, {
+          'x-status-code': '401',
+          'x-content-type': 'application/json'
+        }),
+        CloneType(ComponentsSchemasApiError, {
+          'x-status-code': '403',
+          'x-content-type': 'application/json'
+        }),
+        CloneType(ComponentsSchemasApiError, {
+          'x-status-code': '404',
+          'x-content-type': 'application/json'
+        }),
+        CloneType(ComponentsSchemasApiError, {
+          'x-status-code': '409',
+          'x-content-type': 'application/json'
+        }),
+        CloneType(ComponentsSchemasApiError, {
+          'x-status-code': '500',
+          'x-content-type': 'application/json'
+        })
+      ])
+    }
+  },
   '/api/health': {
     GET: {
       args: T.Void(),
       data: CloneType(ComponentsSchemasHealthResponse, {
+        'x-status-code': '200',
+        'x-content-type': 'application/json'
+      }),
+      error: T.Union([
+        CloneType(ComponentsSchemasApiError, {
+          'x-status-code': '400',
+          'x-content-type': 'application/json'
+        }),
+        CloneType(ComponentsSchemasApiError, {
+          'x-status-code': '401',
+          'x-content-type': 'application/json'
+        }),
+        CloneType(ComponentsSchemasApiError, {
+          'x-status-code': '403',
+          'x-content-type': 'application/json'
+        }),
+        CloneType(ComponentsSchemasApiError, {
+          'x-status-code': '404',
+          'x-content-type': 'application/json'
+        }),
+        CloneType(ComponentsSchemasApiError, {
+          'x-status-code': '409',
+          'x-content-type': 'application/json'
+        }),
+        CloneType(ComponentsSchemasApiError, {
+          'x-status-code': '500',
+          'x-content-type': 'application/json'
+        })
+      ])
+    }
+  },
+  '/api/products': {
+    GET: {
+      args: T.Optional(
+        T.Object({
+          query: T.Optional(
+            T.Object({
+              category: T.Optional(T.String({ 'x-in': 'query' })),
+              minPrice: T.Optional(
+                CloneType(ComponentsSchemasMoney, { 'x-in': 'query' })
+              ),
+              maxPrice: T.Optional(
+                CloneType(ComponentsSchemasMoney, { 'x-in': 'query' })
+              ),
+              available: T.Optional(T.Boolean({ 'x-in': 'query' })),
+              search: T.Optional(T.String({ 'x-in': 'query' })),
+              page: T.Optional(
+                T.Integer({ format: 'int32', minimum: 1, 'x-in': 'query' })
+              ),
+              pageSize: T.Optional(
+                T.Integer({
+                  format: 'int32',
+                  minimum: 1,
+                  maximum: 50,
+                  'x-in': 'query'
+                })
+              )
+            })
+          )
+        })
+      ),
+      data: CloneType(ComponentsSchemasProductList, {
         'x-status-code': '200',
         'x-content-type': 'application/json'
       }),
@@ -292,8 +412,11 @@ const _components = {
   schemas: {
     ApiError: CloneType(ComponentsSchemasApiError),
     AuthInput: CloneType(ComponentsSchemasAuthInput),
+    Category: CloneType(ComponentsSchemasCategory),
     HealthResponse: CloneType(ComponentsSchemasHealthResponse),
-    Money: T.Integer({ format: 'int32', minimum: 0 }),
+    Money: CloneType(ComponentsSchemasMoney, { 'x-in': 'query' }),
+    Product: CloneType(ComponentsSchemasProduct),
+    ProductList: CloneType(ComponentsSchemasProductList),
     User: CloneType(ComponentsSchemasUser)
   }
 }
