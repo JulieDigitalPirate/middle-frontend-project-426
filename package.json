@@ -4,7 +4,7 @@
   "description": "[![hexlet-check](https://github.com/JulieDigitalPirate/middle-frontend-project-426/actions/workflows/hexlet-check.yml/badge.svg)](https://github.com/JulieDigitalPirate/middle-frontend-project-426/actions)",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "playwright test",
     "build": "tsc -p frontend/tsconfig.json && vite build --config frontend/vite.config.ts && tsc -p backend/tsconfig.json",
     "start": "node backend/dist/index.js"
   },
@@ -32,6 +32,7 @@
   },
   "private": true,
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@types/node": "^26.6.11",
     "@types/pg": "^8.23.1",
     "@types/react": "^19.3.3",

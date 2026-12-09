@@ -3,3 +3,9 @@ frontend/dist/
 backend/dist/
 .env
 .DS_Store
+
+# Playwright
+test-results/
+playwright-report/
+playwright/.cache/
+playwright/.auth/
