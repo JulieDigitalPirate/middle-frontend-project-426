@@ -32,10 +32,6 @@ app.get("/api/health", async () => {
   return { status: "ok" };
 });
 
-app.get("/api/debug-error", async () => {
-  throw new Error("Backend monitoring test");
-});
-
 app.get("/api/products", async () => {
   const { rows } = await db.query(
     "SELECT * FROM products ORDER BY id",

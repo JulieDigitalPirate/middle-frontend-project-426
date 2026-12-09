@@ -21,13 +21,6 @@ export default function App() {
           />
           <Route path="*" element={<h1>Страница не найдена</h1>} />
         </Routes>
-              <button
-                onClick={() => {
-                  throw new Error("Frontend monitoring test");
-                }}
-              >
-                Проверить мониторинг
-              </button>
       </main>
     </>
   );

@@ -43,3 +43,37 @@ cd middle-frontend-project-426
 ## О Хекслете
 
 [Хекслет](https://ru.hexlet.io/) — школа программирования: авторские программы обучения с практикой, поддержкой наставников и реальными проектами, которые остаются в резюме. Этот репозиторий — один из таких проектов.
+
+# Интернет-магазин комплектующих для ПК
+
+## Демо
+
+[Развёрнутое приложение](https://pc-shop-426.onrender.com)
+
+## Стек технологий
+
+- React
+- TypeScript
+- Vite
+- Fastify
+- PostgreSQL
+- Docker
+- GitHub Actions
+- Render
+- Bugsink
+
+## Мониторинг ошибок
+
+Мониторинг фронтенда и бэкенда настроен через Sentry SDK и Bugsink.
+
+### Список зарегистрированных ошибок
+
+![Monitoring](docs/monitoring.png)
+
+### Frontend
+
+![Frontend error](docs/frontend-error.png)
+
+### Backend
+
+![Backend error](docs/backend-error.png)
