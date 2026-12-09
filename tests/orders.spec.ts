@@ -213,13 +213,6 @@ test("Сервер рассчитывает итог самостоятельн�
     },
   );
 
-  // Допустимо отклонить запрос с лишними полями.
-  if (response.status() === 400) {
-    const orders = await page.request.get("/api/orders");
-    expect(await orders.json()).toEqual([]);
-    return;
-  }
-
   expect(response.status()).toBe(201);
 
   const order = await response.json();

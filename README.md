@@ -1,70 +1,171 @@
-# Интернет-магазин комплектующих для ПК
-
-[![hexlet-check](https://github.com/JulieDigitalPirate/middle-frontend-project-426/actions/workflows/hexlet-check.yml/badge.svg)](https://github.com/JulieDigitalPirate/middle-frontend-project-426/actions)
-
-Разработайте интернет-магазин комплектующих для ПК целиком на TypeScript.
-Фронтенд пишете на любом TS-фреймворке (React, Vue, Svelte, Angular, Solid и др.).
-Готового API здесь нет, поэтому сервер под свой интерфейс вы поднимаете сами,
-а фреймворк для него и работу с базой выбираете на свой вкус. Спроектируйте API
-через TypeSpec → OpenAPI, реализуйте регистрацию и авторизацию, главную
-с промо-блоками, каталог с фильтрами и пагинацией, корзину, оформление заказа
-и личный кабинет с историей заказов. Приложение деплоится в прод с третьего шага
-и развивается под собственными браузерными тестами.
-
-Учебный проект Хекслета: https://ru.hexlet.io/programs/middle-frontend
-Как это должно работать: https://files.hexlet.app/a/qf7bsq
-
-## Стек
-
-- JavaScript
-
-## Установка
-
-<!-- Опишите установку: клонирование, зависимости, переменные окружения -->
-
-```bash
-git clone https://github.com/JulieDigitalPirate/middle-frontend-project-426.git
-cd middle-frontend-project-426
-```
-
-## Использование
-
-<!-- Добавьте примеры запуска и запись asciinema — именно это смотрит работодатель -->
-
----
-
-<details>
-<summary>Автоматические тесты Хекслета</summary>
-
-Тесты запускаются на каждый коммит. За запуск отвечает файл `.github/workflows/hexlet-check.yml` — не удаляйте и не переименовывайте ни его, ни репозиторий.
-
-</details>
-
-## О Хекслете
-
-[Хекслет](https://ru.hexlet.io/) — школа программирования: авторские программы обучения с практикой, поддержкой наставников и реальными проектами, которые остаются в резюме. Этот репозиторий — один из таких проектов.
 
 # Интернет-магазин комплектующих для ПК
 
-## Демо
+[![hexlet-check](https://github.com/JulieDigitalPirate/middle-frontend-project-426/actions/workflows/hexlet-check.yml/badge.svg)](https://github.com/JulieDigitalPirate/middle-frontend-project-426/actions/workflows/hexlet-check.yml)
+
+[![CI](https://github.com/JulieDigitalPirate/middle-frontend-project-426/actions/workflows/ci.yml/badge.svg)](https://github.com/JulieDigitalPirate/middle-frontend-project-426/actions/workflows/ci.yml)
+
+## О проекте
+
+Fullstack-интернет-магазин комплектующих для ПК,
+разработанный в рамках программы Middle Frontend Developer
+на Хекслете.
 
 [Развёрнутое приложение](https://pc-shop-426.onrender.com)
 
+## Функциональность
+
+- Регистрация, авторизация и управление сессиями.
+- Главная страница с промо-блоками из базы данных.
+- Каталог товаров с серверной фильтрацией и пагинацией.
+- Поиск с debounce и отменой устаревших запросов.
+- Сохранение фильтров в URL.
+- Карточка товара.
+- Корзина с сохранением в localStorage.
+- Оформление заказа с доставкой или самовывозом.
+- Атомарное создание заказа.
+- Расчёт стоимости на сервере.
+- Личный кабинет с историей заказов.
+- Адаптивный интерфейс.
+
 ## Стек технологий
+
+### Frontend
 
 - React
 - TypeScript
+- React Router
 - Vite
+- CSS
+
+### Backend
+
+- Node.js
 - Fastify
+- TypeScript
 - PostgreSQL
+- TypeBox
+
+### API
+
+- TypeSpec
+- OpenAPI
+- openapi-typescript
+- openapi-box
+
+### Инфраструктура и тестирование
+
 - Docker
+- Docker Compose
 - GitHub Actions
+- Playwright
 - Render
+- Sentry SDK
 - Bugsink
+
+## Архитектура
+
+Frontend и Backend работают на одном origin.
+
+Fastify обслуживает API и статические файлы frontend.
+
+Контракт API описан в TypeSpec и используется для
+автоматической генерации OpenAPI, типов frontend
+и схем валидации backend.
+
+Миграции и идемпотентное наполнение базы данных
+выполняются при запуске приложения.
+
+## Локальный запуск
+
+Требования:
+
+- Docker
+- Docker Compose
+
+```bash
+git clone https://github.com/JulieDigitalPirate/middle-frontend-project-426.git
+
+cd middle-frontend-project-426
+
+docker compose up --build -d
+```
+
+Приложение доступно по адресу:
+
+http://localhost:3000
+
+### Остановка приложения
+
+```bash
+docker compose down
+```
+
+## Переменные окружения
+
+| Переменная | Назначение |
+|---|---|
+| PORT | Порт приложения |
+| DATABASE_URL | Строка подключения к PostgreSQL |
+| SENTRY_DSN | Мониторинг backend |
+| VITE_SENTRY_DSN | Мониторинг frontend |
+
+## Генерация API
+
+```bash
+npm ci
+npm run api:generate
+```
+
+Цепочка генерации:
+
+TypeSpec → OpenAPI → TypeScript types / TypeBox schemas
+
+Генерация также выполняется автоматически перед сборкой.
+
+## Сборка
+
+```bash
+npm run build
+```
+
+## Автоматические тесты
+
+```bash
+npm ci
+npx playwright install chromium
+docker compose up --build -d
+```
+
+После запуска приложения:
+
+```bash
+BASE_URL=http://localhost:3000 npm test
+```
+
+Тесты покрывают:
+
+- Авторизацию.
+- Главную страницу.
+- Каталог и фильтрацию.
+- Карточку товара.
+- Корзину.
+- Оформление заказа.
+- Историю заказов.
+- Работоспособность приложения.
+
+## CI/CD
+
+GitHub Actions автоматически собирает Docker-образ,
+запускает приложение, проверяет API и выполняет
+браузерные тесты Playwright.
+
+Деплой выполняется на Render после успешного CI.
 
 ## Мониторинг ошибок
 
-Мониторинг фронтенда и бэкенда настроен через Sentry SDK и Bugsink.
+Мониторинг frontend и backend настроен
+через Sentry SDK и Bugsink.
 
 ### Список зарегистрированных ошибок
 
@@ -77,3 +178,8 @@ cd middle-frontend-project-426
 ### Backend
 
 ![Backend error](docs/backend-error.png)
+
+## О Хекслете
+
+Учебный проект программы
+[Middle Frontend Developer](https://ru.hexlet.io/programs/middle-frontend).
