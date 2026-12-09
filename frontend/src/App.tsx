@@ -13,7 +13,7 @@ export default function App() {
         <Routes>
           <Route
             path="/"
-            element={<h1>Интернет-магазин комплектующих для ПК</h1>}
+            element={<p>Интернет-магазин комплектующих для ПК</p>}
           />
           <Route
             path="/catalog"
