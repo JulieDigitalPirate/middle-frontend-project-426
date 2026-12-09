@@ -1,0 +1,7 @@
+CREATE TABLE IF NOT EXISTS promos (
+  id SERIAL PRIMARY KEY,
+  title TEXT NOT NULL,
+  description TEXT NOT NULL,
+  product_id INTEGER NOT NULL UNIQUE
+    REFERENCES products(id) ON DELETE CASCADE
+);

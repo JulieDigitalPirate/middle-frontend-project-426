@@ -1,4 +1,3 @@
-
 import type { FastifyInstance } from "fastify";
 import type { Pool } from "pg";
 import { schema, components } from "./generated/schema.js";
@@ -134,5 +133,41 @@ export function registerCatalog(
       pageSize,
       totalPages: Math.ceil(total / pageSize),
     };
+  });
+
+  app.get<{ Params: { id: number } }>("/api/products/:id", {
+    schema: {
+      params: schema["/api/products/{id}"].GET.args.properties.params,
+      response: {
+        200: components.schemas.Product,
+        400: errorSchema,
+        404: errorSchema,
+        500: errorSchema,
+      },
+    },
+  }, async (request, reply) => {
+    const { rows } = await db.query(
+      `SELECT
+         id,
+         name,
+         description,
+         category,
+         brand,
+         price,
+         stock,
+         stock > 0 AS available,
+         image_url AS "imageUrl"
+       FROM products
+       WHERE id = $1`,
+      [request.params.id],
+    );
+
+    if (!rows[0]) {
+      return reply.code(404).send({
+        message: "Товар не найден",
+      });
+    }
+
+    return rows[0];
   });
 }

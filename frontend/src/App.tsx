@@ -12,6 +12,8 @@ import AuthForm from "./AuthForm";
 import { getCurrentUser, signout } from "./auth";
 import type { User } from "./auth";
 import CatalogPage from "./CatalogPage";
+import HomePage from "./HomePage";
+import ProductPage from "./ProductPage";
 
 export default function App() {
   const navigate = useNavigate();
@@ -84,11 +86,10 @@ export default function App() {
 
       <main>
         <Routes>
+          <Route path="/" element={<HomePage />} />
           <Route
-            path="/"
-            element={
-              <h1>Интернет-магазин комплектующих для ПК</h1>
-            }
+            path="/products/:id"
+            element={<ProductPage />}
           />
 
           <Route

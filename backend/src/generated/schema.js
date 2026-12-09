@@ -127,6 +127,12 @@ const ComponentsSchemasProductList = T.Object({
   pageSize: T.Integer({ format: 'int32' }),
   totalPages: T.Integer({ format: 'int32' })
 })
+const ComponentsSchemasPromo = T.Object({
+  id: T.Integer({ format: 'int32' }),
+  title: T.String(),
+  description: T.String(),
+  product: CloneType(ComponentsSchemasProduct)
+})
 
 const schema = {
   '/api/auth/me': {
@@ -405,6 +411,80 @@ const schema = {
         })
       ])
     }
+  },
+  '/api/products/{id}': {
+    GET: {
+      args: T.Object({
+        params: T.Object({
+          id: T.Integer({ format: 'int32', minimum: 1, 'x-in': 'path' })
+        })
+      }),
+      data: CloneType(ComponentsSchemasProduct, {
+        'x-status-code': '200',
+        'x-content-type': 'application/json'
+      }),
+      error: T.Union([
+        CloneType(ComponentsSchemasApiError, {
+          'x-status-code': '400',
+          'x-content-type': 'application/json'
+        }),
+        CloneType(ComponentsSchemasApiError, {
+          'x-status-code': '401',
+          'x-content-type': 'application/json'
+        }),
+        CloneType(ComponentsSchemasApiError, {
+          'x-status-code': '403',
+          'x-content-type': 'application/json'
+        }),
+        CloneType(ComponentsSchemasApiError, {
+          'x-status-code': '404',
+          'x-content-type': 'application/json'
+        }),
+        CloneType(ComponentsSchemasApiError, {
+          'x-status-code': '409',
+          'x-content-type': 'application/json'
+        }),
+        CloneType(ComponentsSchemasApiError, {
+          'x-status-code': '500',
+          'x-content-type': 'application/json'
+        })
+      ])
+    }
+  },
+  '/api/promos': {
+    GET: {
+      args: T.Void(),
+      data: T.Array(CloneType(ComponentsSchemasPromo), {
+        'x-status-code': '200',
+        'x-content-type': 'application/json'
+      }),
+      error: T.Union([
+        CloneType(ComponentsSchemasApiError, {
+          'x-status-code': '400',
+          'x-content-type': 'application/json'
+        }),
+        CloneType(ComponentsSchemasApiError, {
+          'x-status-code': '401',
+          'x-content-type': 'application/json'
+        }),
+        CloneType(ComponentsSchemasApiError, {
+          'x-status-code': '403',
+          'x-content-type': 'application/json'
+        }),
+        CloneType(ComponentsSchemasApiError, {
+          'x-status-code': '404',
+          'x-content-type': 'application/json'
+        }),
+        CloneType(ComponentsSchemasApiError, {
+          'x-status-code': '409',
+          'x-content-type': 'application/json'
+        }),
+        CloneType(ComponentsSchemasApiError, {
+          'x-status-code': '500',
+          'x-content-type': 'application/json'
+        })
+      ])
+    }
   }
 }
 
@@ -417,6 +497,7 @@ const _components = {
     Money: CloneType(ComponentsSchemasMoney, { 'x-in': 'query' }),
     Product: CloneType(ComponentsSchemasProduct),
     ProductList: CloneType(ComponentsSchemasProductList),
+    Promo: CloneType(ComponentsSchemasPromo),
     User: CloneType(ComponentsSchemasUser)
   }
 }

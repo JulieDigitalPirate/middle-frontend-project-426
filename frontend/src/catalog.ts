@@ -36,3 +36,36 @@ export async function getProducts(
 
   return response.json();
 }
+export type Promo = components["schemas"]["Promo"];
+
+export async function getPromos(
+  signal?: AbortSignal,
+): Promise<Promo[]> {
+  const response = await fetch("/api/promos", { signal });
+
+  if (!response.ok) {
+    throw new Error("Не удалось загрузить предложения");
+  }
+
+  return response.json();
+}
+
+export async function getProduct(
+  id: string,
+  signal?: AbortSignal,
+): Promise<Product> {
+  const response = await fetch(
+    `/api/products/${encodeURIComponent(id)}`,
+    { signal },
+  );
+
+  if (!response.ok) {
+    throw new Error(
+      response.status === 404
+        ? "Товар не найден"
+        : "Не удалось загрузить товар",
+    );
+  }
+
+  return response.json();
+}

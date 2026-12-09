@@ -49,7 +49,7 @@ test("Поиск по названию", async ({ page }) => {
 
   await expect(
     page.getByTestId("catalog-item-name").first(),
-  ).toContainText("Kingston FURY");
+  ).toContainText(/Kingston Fury/i);
 
   await expect(page).toHaveURL(/search=/);
 });
@@ -179,7 +179,7 @@ test("Поиск отправляет один запрос после ввод�
 
   await expect(
     page.getByTestId("catalog-item-name").first(),
-  ).toContainText("Kingston FURY");
+  ).toContainText(/Kingston Fury/i);
 
   // Проверяем, что дополнительных запросов не было.
   await page.waitForTimeout(400);

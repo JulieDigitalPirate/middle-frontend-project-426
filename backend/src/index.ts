@@ -9,6 +9,7 @@ import { schema, components } from "./generated/schema.js";
 import fastifyCookie from "@fastify/cookie";
 import { registerAuth } from "./auth.js";
 import { registerCatalog } from "./catalog.js";
+import { registerHome } from "./home.js";
 
 const app = Fastify({
   logger: true,
@@ -40,6 +41,7 @@ const db = await connectDatabase();
 await app.register(fastifyCookie);
 registerAuth(app, db);
 registerCatalog(app, db);
+registerHome(app, db);
 
 app.addHook("onClose", async () => {
   await db.end();

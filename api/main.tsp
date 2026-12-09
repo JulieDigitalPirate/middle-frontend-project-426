@@ -113,3 +113,20 @@ op getProducts(
   @query @minValue(1) page?: int32,
   @query @minValue(1) @maxValue(50) pageSize?: int32
 ): ProductList | ErrorResponse;
+model Promo {
+  id: int32;
+  title: string;
+  description: string;
+  product: Product;
+}
+
+@route("/api/promos")
+@get
+@operationId("getPromos")
+op getPromos(): Promo[] | ErrorResponse;
+
+@route("/api/products/{id}")
+@get
+@operationId("getProduct")
+op getProduct(@path @minValue(1) id: int32):
+  Product | ErrorResponse;
