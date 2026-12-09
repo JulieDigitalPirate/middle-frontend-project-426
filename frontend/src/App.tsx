@@ -28,6 +28,8 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [cart, setCart] = useState(loadCart);
+  const [completedOrderId, setCompletedOrderId] =
+  useState<number | null>(null);
 
   useEffect(() => {
     getCurrentUser()
@@ -49,7 +51,7 @@ export default function App() {
     if (!product.available || product.stock < 1) {
       return;
     }
-
+    setCompletedOrderId(null);
     setCart((current) => {
       const existing = current.find(
         (item) => item.productId === product.id,
@@ -79,15 +81,13 @@ export default function App() {
       ];
     });
   }
-function handleOrderSuccess(order: Order) {
-  navigate(`/orders/${order.id}/success`, {
-    replace: true,
-    flushSync: true,
-  });
 
-  saveCart([]);
-  setCart([]);
-}
+  function handleOrderSuccess(order: Order) {
+    setCompletedOrderId(order.id);
+    saveCart([]);
+    setCart([]);
+  }
+
   function handleChangeQuantity(
     productId: number,
     quantity: number,
@@ -119,6 +119,7 @@ function handleOrderSuccess(order: Order) {
   async function handleSignout() {
     try {
       await signout();
+      setCompletedOrderId(null);
       setUser(null);
       setError("");
       navigate("/");
@@ -213,7 +214,12 @@ function handleOrderSuccess(order: Order) {
           <Route
             path="/checkout"
             element={
-              cart.length === 0 ? (
+              completedOrderId !== null ? (
+                <Navigate
+                  to={`/orders/${completedOrderId}/success`}
+                  replace
+                />
+              ) : cart.length === 0 ? (
                 <Navigate to="/cart" replace />
               ) : !user ? (
                 <Navigate to="/signin" replace />
