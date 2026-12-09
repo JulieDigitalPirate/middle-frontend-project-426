@@ -13,6 +13,11 @@ import { registerCatalog } from "./catalog.js";
 const app = Fastify({
   logger: true,
   trustProxy: true,
+  ajv: {
+    customOptions: {
+      keywords: ["x-in"],
+    },
+  },
 });
 
 app.setErrorHandler((error, request, reply) => {
