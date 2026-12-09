@@ -6,8 +6,13 @@ import path from "node:path";
 import { Value } from "@sinclair/typebox/value";
 import { connectDatabase } from "./db.js";
 import { schema, components } from "./generated/schema.js";
+import fastifyCookie from "@fastify/cookie";
+import { registerAuth } from "./auth.js";
 
-const app = Fastify({ logger: true });
+const app = Fastify({
+  logger: true,
+  trustProxy: true,
+});
 
 app.setErrorHandler((error, request, reply) => {
   const err = error as Error & { statusCode?: number };
@@ -26,6 +31,8 @@ app.setErrorHandler((error, request, reply) => {
 });
 
 const db = await connectDatabase();
+await app.register(fastifyCookie);
+registerAuth(app, db);
 
 app.addHook("onClose", async () => {
   await db.end();
