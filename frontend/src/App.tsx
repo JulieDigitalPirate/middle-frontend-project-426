@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import {
   Link,
@@ -14,6 +13,9 @@ import type { User } from "./auth";
 import CatalogPage from "./CatalogPage";
 import HomePage from "./HomePage";
 import ProductPage from "./ProductPage";
+import CartPage from "./CartPage";
+import { loadCart, saveCart } from "./cart";
+import type { Product } from "./catalog";
 
 export default function App() {
   const navigate = useNavigate();
@@ -21,6 +23,7 @@ export default function App() {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [cart, setCart] = useState(loadCart);
 
   useEffect(() => {
     getCurrentUser()
@@ -28,6 +31,78 @@ export default function App() {
       .catch(() => setUser(null))
       .finally(() => setLoading(false));
   }, []);
+
+  useEffect(() => {
+    saveCart(cart);
+  }, [cart]);
+
+  const cartCount = cart.reduce(
+    (sum, item) => sum + item.quantity,
+    0,
+  );
+
+  function handleAddToCart(product: Product) {
+    if (!product.available || product.stock < 1) {
+      return;
+    }
+
+    setCart((current) => {
+      const existing = current.find(
+        (item) => item.productId === product.id,
+      );
+
+      if (existing) {
+        if (existing.quantity >= product.stock) {
+          return current;
+        }
+
+        return current.map((item) =>
+          item.productId === product.id
+            ? {
+                ...item,
+                quantity: item.quantity + 1,
+              }
+            : item,
+        );
+      }
+
+      return [
+        ...current,
+        {
+          productId: product.id,
+          quantity: 1,
+        },
+      ];
+    });
+  }
+
+  function handleChangeQuantity(
+    productId: number,
+    quantity: number,
+  ) {
+    if (
+      !Number.isSafeInteger(quantity) ||
+      quantity < 1
+    ) {
+      return;
+    }
+
+    setCart((current) =>
+      current.map((item) =>
+        item.productId === productId
+          ? { ...item, quantity }
+          : item,
+      ),
+    );
+  }
+
+  function handleRemoveFromCart(productId: number) {
+    setCart((current) =>
+      current.filter(
+        (item) => item.productId !== productId,
+      ),
+    );
+  }
 
   async function handleSignout() {
     try {
@@ -37,7 +112,9 @@ export default function App() {
       navigate("/");
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Ошибка выхода",
+        err instanceof Error
+          ? err.message
+          : "Ошибка выхода",
       );
     }
   }
@@ -51,8 +128,14 @@ export default function App() {
       <header>
         <Link to="/">Комплектующие</Link>
         {" | "}
+
         <Link to="/catalog" data-testid="nav-catalog">
           Каталог
+        </Link>
+        {" | "}
+
+        <Link to="/cart" data-testid="nav-cart">
+          Корзина {cartCount > 0 && `(${cartCount})`}
         </Link>
         {" | "}
 
@@ -62,6 +145,7 @@ export default function App() {
               Личный кабинет
             </Link>
             {" | "}
+
             <button
               data-testid="nav-signout"
               onClick={handleSignout}
@@ -75,6 +159,7 @@ export default function App() {
               Вход
             </Link>
             {" | "}
+
             <Link to="/signup" data-testid="nav-signup">
               Регистрация
             </Link>
@@ -87,14 +172,50 @@ export default function App() {
       <main>
         <Routes>
           <Route path="/" element={<HomePage />} />
+
           <Route
             path="/products/:id"
-            element={<ProductPage />}
+            element={
+              <ProductPage
+                onAddToCart={handleAddToCart}
+              />
+            }
           />
 
           <Route
             path="/catalog"
             element={<CatalogPage />}
+          />
+
+          <Route
+            path="/cart"
+            element={
+              <CartPage
+                items={cart}
+                onChangeQuantity={handleChangeQuantity}
+                onRemove={handleRemoveFromCart}
+              />
+            }
+          />
+
+          <Route
+            path="/checkout"
+            element={
+              cart.length === 0 ? (
+                <Navigate to="/cart" replace />
+              ) : (
+                <section>
+                  <h1>Оформление заказа</h1>
+                  <p>
+                    Оформление заказа будет доступно
+                    на следующем этапе.
+                  </p>
+                  <Link to="/cart">
+                    Вернуться в корзину
+                  </Link>
+                </section>
+              )
+            }
           />
 
           <Route
