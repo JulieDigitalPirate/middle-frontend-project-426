@@ -1,9 +1,26 @@
+import "./monitoring.js";
+import * as Sentry from "@sentry/node";
 import Fastify from "fastify";
 import fastifyStatic from "@fastify/static";
 import path from "node:path";
 import { connectDatabase } from "./db.js";
 
 const app = Fastify({ logger: true });
+app.setErrorHandler((error, request, reply) => {
+  const err = error as Error & { statusCode?: number };
+  const status = err.statusCode ?? 500;
+
+  if (status >= 500) {
+    Sentry.captureException(error);
+    request.log.error(error);
+  }
+
+  return reply.code(status).send({
+    message: status >= 500
+      ? "Internal Server Error"
+      : err.message,
+  });
+});
 const db = await connectDatabase();
 
 app.addHook("onClose", async () => {
@@ -13,6 +30,10 @@ app.addHook("onClose", async () => {
 app.get("/api/health", async () => {
   await db.query("SELECT 1");
   return { status: "ok" };
+});
+
+app.get("/api/debug-error", async () => {
+  throw new Error("Backend monitoring test");
 });
 
 app.get("/api/products", async () => {

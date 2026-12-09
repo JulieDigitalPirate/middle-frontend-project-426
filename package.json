@@ -22,6 +22,8 @@
   "homepage": "https://github.com/JulieDigitalPirate/middle-frontend-project-426#readme",
   "dependencies": {
     "@fastify/static": "^11.0.0",
+    "@sentry/browser": "^11.24.0",
+    "@sentry/node": "^11.24.0",
     "fastify": "^5.12.8",
     "pg": "^8.23.1",
     "react": "^19.3.1",
