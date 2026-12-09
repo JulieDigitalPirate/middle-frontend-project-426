@@ -3,9 +3,12 @@ import * as Sentry from "@sentry/node";
 import Fastify from "fastify";
 import fastifyStatic from "@fastify/static";
 import path from "node:path";
+import { Value } from "@sinclair/typebox/value";
 import { connectDatabase } from "./db.js";
+import { schema, components } from "./generated/schema.js";
 
 const app = Fastify({ logger: true });
+
 app.setErrorHandler((error, request, reply) => {
   const err = error as Error & { statusCode?: number };
   const status = err.statusCode ?? 500;
@@ -21,16 +24,35 @@ app.setErrorHandler((error, request, reply) => {
       : err.message,
   });
 });
+
 const db = await connectDatabase();
 
 app.addHook("onClose", async () => {
   await db.end();
 });
 
-app.get("/api/health", async () => {
-  await db.query("SELECT 1");
-  return { status: "ok" };
-});
+app.get(
+  "/api/health",
+  {
+    schema: {
+      response: {
+        200: schema["/api/health"].GET.data,
+        500: components.schemas.ApiError,
+      },
+    },
+  },
+  async () => {
+    await db.query("SELECT 1");
+
+    const result = { status: "ok" };
+
+    if (!Value.Check(schema["/api/health"].GET.data, result)) {
+      throw new Error("Invalid health response");
+    }
+
+    return result;
+  },
+);
 
 app.get("/api/products", async () => {
   const { rows } = await db.query(

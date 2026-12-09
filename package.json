@@ -6,7 +6,12 @@
   "scripts": {
     "test": "playwright test",
     "build": "tsc -p frontend/tsconfig.json && vite build --config frontend/vite.config.ts && tsc -p backend/tsconfig.json",
-    "start": "node backend/dist/index.js"
+    "start": "node backend/dist/index.js",
+    "api:openapi": "tsp compile api",
+    "api:types": "openapi-typescript api/openapi.yaml -o frontend/src/generated/api.ts",
+    "api:schemas": "openapi-box api/openapi.yaml -o backend/src/generated/schema.js",
+    "api:generate": "npm run api:openapi && npm run api:types && npm run api:schemas",
+    "prebuild": "npm run api:generate"
   },
   "repository": {
     "type": "git",
@@ -24,6 +29,7 @@
     "@fastify/static": "^11.0.0",
     "@sentry/browser": "^11.24.0",
     "@sentry/node": "^11.24.0",
+    "@sinclair/typebox": "^0.34.52",
     "fastify": "^5.12.8",
     "pg": "^8.23.1",
     "react": "^19.3.1",
@@ -32,14 +38,20 @@
   },
   "private": true,
   "devDependencies": {
+    "@geut/openapi-box": "^5.0.8",
     "@playwright/test": "^1.65.2",
     "@types/node": "^26.6.11",
     "@types/pg": "^8.23.1",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "@typespec/compiler": "^1.18.1",
+    "@typespec/http": "^1.18.0",
+    "@typespec/openapi": "^1.18.0",
+    "@typespec/openapi3": "^1.18.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "openapi-typescript": "^7.13.0",
     "tsx": "^4.23.15",
-    "typescript": "^7.0.2",
+    "typescript": "^5.9.3",
     "vite": "^8.4.2"
   }
 }
