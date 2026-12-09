@@ -80,9 +80,13 @@ export default function App() {
     });
   }
 function handleOrderSuccess(order: Order) {
-  setCart([]);
+  navigate(`/orders/${order.id}/success`, {
+    replace: true,
+    flushSync: true,
+  });
+
   saveCart([]);
-  navigate(`/orders/${order.id}/success`);
+  setCart([]);
 }
   function handleChangeQuantity(
     productId: number,
