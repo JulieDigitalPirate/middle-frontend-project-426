@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build and start application
+        run: docker compose up --build -d
+
+      - name: Check health
+        run: |
+          curl --retry 20 --retry-delay 3 --retry-all-errors --fail http://localhost:3000/api/health
+
+      - name: Check products
+        run: |
+          curl --fail http://localhost:3000/api/products |
+          jq -e 'type == "array" and length > 0'
+
+      - name: Check frontend
+        run: |
+          curl --fail http://localhost:3000
+          curl --fail http://localhost:3000/catalog
+
+      - name: Check unknown API route
+        run: |
+          STATUS=$(curl -s -o /tmp/api-response -w "%{http_code}" http://localhost:3000/api/unknown)
+          test "$STATUS" = "404"
+          jq -e 'type == "object"' /tmp/api-response
+
+      - name: Show logs
+        if: failure()
+        run: docker compose logs
+
+      - name: Stop containers
+        if: always()
+        run: docker compose down

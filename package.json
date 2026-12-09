@@ -1,0 +1,42 @@
+{
+  "name": "middle-frontend-project-426",
+  "version": "1.0.0",
+  "description": "[![hexlet-check](https://github.com/JulieDigitalPirate/middle-frontend-project-426/actions/workflows/hexlet-check.yml/badge.svg)](https://github.com/JulieDigitalPirate/middle-frontend-project-426/actions)",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "build": "tsc -p frontend/tsconfig.json && vite build --config frontend/vite.config.ts && tsc -p backend/tsconfig.json",
+    "start": "node backend/dist/index.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JulieDigitalPirate/middle-frontend-project-426.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/JulieDigitalPirate/middle-frontend-project-426/issues"
+  },
+  "homepage": "https://github.com/JulieDigitalPirate/middle-frontend-project-426#readme",
+  "dependencies": {
+    "@fastify/static": "^11.0.0",
+    "fastify": "^5.12.8",
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.7"
+  },
+  "private": true,
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2"
+  }
+}
