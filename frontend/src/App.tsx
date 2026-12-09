@@ -16,6 +16,10 @@ import ProductPage from "./ProductPage";
 import CartPage from "./CartPage";
 import { loadCart, saveCart } from "./cart";
 import type { Product } from "./catalog";
+import CheckoutPage from "./CheckoutPage";
+import OrderSuccessPage from "./OrderSuccessPage";
+import AccountPage from "./AccountPage";
+import type { Order } from "./orders";
 
 export default function App() {
   const navigate = useNavigate();
@@ -75,7 +79,11 @@ export default function App() {
       ];
     });
   }
-
+function handleOrderSuccess(order: Order) {
+  setCart([]);
+  saveCart([]);
+  navigate(`/orders/${order.id}/success`);
+}
   function handleChangeQuantity(
     productId: number,
     quantity: number,
@@ -203,21 +211,26 @@ export default function App() {
             element={
               cart.length === 0 ? (
                 <Navigate to="/cart" replace />
+              ) : !user ? (
+                <Navigate to="/signin" replace />
               ) : (
-                <section>
-                  <h1>Оформление заказа</h1>
-                  <p>
-                    Оформление заказа будет доступно
-                    на следующем этапе.
-                  </p>
-                  <Link to="/cart">
-                    Вернуться в корзину
-                  </Link>
-                </section>
+                <CheckoutPage
+                  items={cart}
+                  onSuccess={handleOrderSuccess}
+                />
               )
             }
           />
-
+          <Route
+            path="/orders/:id/success"
+            element={
+              user ? (
+                <OrderSuccessPage />
+              ) : (
+                <Navigate to="/signin" replace />
+              )
+            }
+          />
           <Route
             path="/signup"
             element={
@@ -252,12 +265,7 @@ export default function App() {
             path="/account"
             element={
               user ? (
-                <section>
-                  <h1>Личный кабинет</h1>
-                  <p>{user.email}</p>
-                  <h2>История заказов</h2>
-                  <p>У вас пока нет заказов</p>
-                </section>
+                <AccountPage user={user} />
               ) : (
                 <Navigate to="/signin" replace />
               )

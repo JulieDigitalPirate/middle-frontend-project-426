@@ -130,3 +130,96 @@ op getPromos(): Promo[] | ErrorResponse;
 @operationId("getProduct")
 op getProduct(@path @minValue(1) id: int32):
   Product | ErrorResponse;
+enum DeliveryMethod {
+  delivery,
+  pickup,
+}
+
+model OrderInputItem {
+  @minValue(1)
+  productId: int32;
+
+  @minValue(1)
+  quantity: int32;
+}
+
+model CreateOrderInput {
+  @minItems(1)
+  items: OrderInputItem[];
+
+  method: DeliveryMethod;
+
+  @minLength(1)
+  @maxLength(200)
+  name: string;
+
+  @minLength(5)
+  @maxLength(30)
+  phone: string;
+
+  @maxLength(500)
+  address?: string;
+}
+
+model OrderLine {
+  productId: int32;
+  name: string;
+  price: Money;
+  quantity: int32;
+}
+
+model Order {
+  id: int32;
+  status: "paid";
+  createdAt: string;
+  method: DeliveryMethod;
+  name: string;
+  phone: string;
+  address: string | null;
+  items: OrderLine[];
+  total: Money;
+}
+
+model ProblemProduct {
+  productId: int32;
+  message: string;
+}
+
+model OrderConflict {
+  message: string;
+  problems: ProblemProduct[];
+}
+
+@error
+model OrderConflictResponse {
+  @statusCode statusCode: 409;
+  @body body: OrderConflict;
+}
+
+@error
+model OrderErrorResponse {
+  @statusCode statusCode: 400 | 401 | 403 | 404 | 500;
+  @body body: ApiError;
+}
+
+@route("/api/orders")
+@post
+@operationId("createOrder")
+op createOrder(
+  @body body: CreateOrderInput
+): {
+  @statusCode statusCode: 201;
+  @body body: Order;
+} | OrderConflictResponse | OrderErrorResponse;
+
+@route("/api/orders")
+@get
+@operationId("getOrders")
+op getOrders(): Order[] | ErrorResponse;
+
+@route("/api/orders/{id}")
+@get
+@operationId("getOrder")
+op getOrder(
+  @path @minValue(1) id: int32
+): Order | ErrorResponse;

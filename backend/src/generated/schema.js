@@ -108,7 +108,47 @@ const ComponentsSchemasCategory = T.Object({
 const ComponentsSchemasHealthResponse = T.Object({
   status: T.Literal('ok')
 })
+const ComponentsSchemasDeliveryMethod = T.Union([
+  T.Literal('delivery'),
+  T.Literal('pickup')
+])
 const ComponentsSchemasMoney = T.Integer({ format: 'int32', minimum: 0 })
+const ComponentsSchemasOrderLine = T.Object({
+  productId: T.Integer({ format: 'int32' }),
+  name: T.String(),
+  price: CloneType(ComponentsSchemasMoney),
+  quantity: T.Integer({ format: 'int32' })
+})
+const ComponentsSchemasOrder = T.Object({
+  id: T.Integer({ format: 'int32' }),
+  status: T.Literal('paid'),
+  createdAt: T.String(),
+  method: CloneType(ComponentsSchemasDeliveryMethod),
+  name: T.String(),
+  phone: T.String(),
+  address: T.Union([T.Null(), T.String()]),
+  items: T.Array(CloneType(ComponentsSchemasOrderLine)),
+  total: CloneType(ComponentsSchemasMoney)
+})
+const ComponentsSchemasProblemProduct = T.Object({
+  productId: T.Integer({ format: 'int32' }),
+  message: T.String()
+})
+const ComponentsSchemasOrderConflict = T.Object({
+  message: T.String(),
+  problems: T.Array(CloneType(ComponentsSchemasProblemProduct))
+})
+const ComponentsSchemasOrderInputItem = T.Object({
+  productId: T.Integer({ format: 'int32', minimum: 1 }),
+  quantity: T.Integer({ format: 'int32', minimum: 1 })
+})
+const ComponentsSchemasCreateOrderInput = T.Object({
+  items: T.Array(CloneType(ComponentsSchemasOrderInputItem), { minItems: 1 }),
+  method: CloneType(ComponentsSchemasDeliveryMethod),
+  name: T.String({ minLength: 1, maxLength: 200 }),
+  phone: T.String({ minLength: 5, maxLength: 30 }),
+  address: T.Optional(T.String({ maxLength: 500 }))
+})
 const ComponentsSchemasProduct = T.Object({
   id: T.Integer({ format: 'int32' }),
   name: T.String(),
@@ -350,6 +390,117 @@ const schema = {
       ])
     }
   },
+  '/api/orders': {
+    POST: {
+      args: T.Object({
+        body: CloneType(ComponentsSchemasCreateOrderInput, {
+          'x-content-type': 'application/json'
+        })
+      }),
+      data: CloneType(ComponentsSchemasOrder, {
+        'x-status-code': '201',
+        'x-content-type': 'application/json'
+      }),
+      error: T.Union([
+        CloneType(ComponentsSchemasApiError, {
+          'x-status-code': '400',
+          'x-content-type': 'application/json'
+        }),
+        CloneType(ComponentsSchemasApiError, {
+          'x-status-code': '401',
+          'x-content-type': 'application/json'
+        }),
+        CloneType(ComponentsSchemasApiError, {
+          'x-status-code': '403',
+          'x-content-type': 'application/json'
+        }),
+        CloneType(ComponentsSchemasApiError, {
+          'x-status-code': '404',
+          'x-content-type': 'application/json'
+        }),
+        CloneType(ComponentsSchemasOrderConflict, {
+          'x-status-code': '409',
+          'x-content-type': 'application/json'
+        }),
+        CloneType(ComponentsSchemasApiError, {
+          'x-status-code': '500',
+          'x-content-type': 'application/json'
+        })
+      ])
+    },
+    GET: {
+      args: T.Void(),
+      data: T.Array(CloneType(ComponentsSchemasOrder), {
+        'x-status-code': '200',
+        'x-content-type': 'application/json'
+      }),
+      error: T.Union([
+        CloneType(ComponentsSchemasApiError, {
+          'x-status-code': '400',
+          'x-content-type': 'application/json'
+        }),
+        CloneType(ComponentsSchemasApiError, {
+          'x-status-code': '401',
+          'x-content-type': 'application/json'
+        }),
+        CloneType(ComponentsSchemasApiError, {
+          'x-status-code': '403',
+          'x-content-type': 'application/json'
+        }),
+        CloneType(ComponentsSchemasApiError, {
+          'x-status-code': '404',
+          'x-content-type': 'application/json'
+        }),
+        CloneType(ComponentsSchemasApiError, {
+          'x-status-code': '409',
+          'x-content-type': 'application/json'
+        }),
+        CloneType(ComponentsSchemasApiError, {
+          'x-status-code': '500',
+          'x-content-type': 'application/json'
+        })
+      ])
+    }
+  },
+  '/api/orders/{id}': {
+    GET: {
+      args: T.Object({
+        params: T.Object({
+          id: T.Integer({ format: 'int32', minimum: 1, 'x-in': 'path' })
+        })
+      }),
+      data: CloneType(ComponentsSchemasOrder, {
+        'x-status-code': '200',
+        'x-content-type': 'application/json'
+      }),
+      error: T.Union([
+        CloneType(ComponentsSchemasApiError, {
+          'x-status-code': '400',
+          'x-content-type': 'application/json'
+        }),
+        CloneType(ComponentsSchemasApiError, {
+          'x-status-code': '401',
+          'x-content-type': 'application/json'
+        }),
+        CloneType(ComponentsSchemasApiError, {
+          'x-status-code': '403',
+          'x-content-type': 'application/json'
+        }),
+        CloneType(ComponentsSchemasApiError, {
+          'x-status-code': '404',
+          'x-content-type': 'application/json'
+        }),
+        CloneType(ComponentsSchemasApiError, {
+          'x-status-code': '409',
+          'x-content-type': 'application/json'
+        }),
+        CloneType(ComponentsSchemasApiError, {
+          'x-status-code': '500',
+          'x-content-type': 'application/json'
+        })
+      ])
+    }
+  },
   '/api/products': {
     GET: {
       args: T.Optional(
@@ -493,8 +644,15 @@ const _components = {
     ApiError: CloneType(ComponentsSchemasApiError),
     AuthInput: CloneType(ComponentsSchemasAuthInput),
     Category: CloneType(ComponentsSchemasCategory),
+    CreateOrderInput: CloneType(ComponentsSchemasCreateOrderInput),
+    DeliveryMethod: CloneType(ComponentsSchemasDeliveryMethod),
     HealthResponse: CloneType(ComponentsSchemasHealthResponse),
     Money: CloneType(ComponentsSchemasMoney, { 'x-in': 'query' }),
+    Order: CloneType(ComponentsSchemasOrder),
+    OrderConflict: CloneType(ComponentsSchemasOrderConflict),
+    OrderInputItem: CloneType(ComponentsSchemasOrderInputItem),
+    OrderLine: CloneType(ComponentsSchemasOrderLine),
+    ProblemProduct: CloneType(ComponentsSchemasProblemProduct),
     Product: CloneType(ComponentsSchemasProduct),
     ProductList: CloneType(ComponentsSchemasProductList),
     Promo: CloneType(ComponentsSchemasPromo),

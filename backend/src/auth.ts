@@ -201,3 +201,24 @@ export function registerAuth(app: FastifyInstance, db: Pool) {
     return reply.code(204).send();
   });
 }
+export async function getAuthenticatedUser(
+  request: FastifyRequest,
+  db: Pool,
+) {
+  const token = request.cookies[COOKIE_NAME];
+
+  if (!token) {
+    return null;
+  }
+
+  const { rows } = await db.query(
+    `SELECT users.id, users.email
+     FROM sessions
+     JOIN users ON users.id = sessions.user_id
+     WHERE sessions.token = $1
+       AND sessions.expires_at > NOW()`,
+    [hashToken(token)],
+  );
+
+  return rows[0] ?? null;
+}
