@@ -7,19 +7,23 @@ import {
   useNavigate,
 } from "react-router-dom";
 
-import AuthForm from "./AuthForm";
-import { getCurrentUser, signout } from "./auth";
-import type { User } from "./auth";
-import CatalogPage from "./CatalogPage";
-import HomePage from "./HomePage";
-import ProductPage from "./ProductPage";
-import CartPage from "./CartPage";
-import { loadCart, saveCart } from "./cart";
-import type { Product } from "./catalog";
-import CheckoutPage from "./CheckoutPage";
-import OrderSuccessPage from "./OrderSuccessPage";
-import AccountPage from "./AccountPage";
-import type { Order } from "./orders";
+import AuthForm from "./auth/AuthForm";
+import { getCurrentUser, signout } from "./auth/auth";
+import type { User } from "./auth/auth";
+
+import CatalogPage from "./catalog/CatalogPage";
+import ProductPage from "./catalog/ProductPage";
+import type { Product } from "./catalog/catalog";
+
+import HomePage from "./home/HomePage";
+
+import CartPage from "./cart/CartPage";
+import { loadCart, saveCart } from "./cart/cart";
+
+import CheckoutPage from "./orders/CheckoutPage";
+import OrderSuccessPage from "./orders/OrderSuccessPage";
+import AccountPage from "./orders/AccountPage";
+import type { Order } from "./orders/orders";
 
 export default function App() {
   const navigate = useNavigate();

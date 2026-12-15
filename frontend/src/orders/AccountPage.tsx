@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import type { User } from "./auth";
+import type { User } from "../auth/auth";
 import { getOrders } from "./orders";
 import type { Order } from "./orders";
 import "./orders.css";

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { getProduct } from "./catalog";
-import type { Product } from "./catalog";
+import { getProduct } from "../catalog/catalog";
+import type { Product } from "../catalog/catalog";
 import type { CartItem } from "./cart";
 import "./cart.css";
 

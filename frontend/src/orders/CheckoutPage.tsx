@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { Link } from "react-router-dom";
-import type { CartItem } from "./cart";
+import type { CartItem } from "../cart/cart";
 import {
   createOrder,
   OrderRequestError,

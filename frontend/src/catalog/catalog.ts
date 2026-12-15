@@ -1,5 +1,5 @@
 
-import type { components } from "./generated/api";
+import type { components } from "../generated/api";
 
 export type Product = components["schemas"]["Product"];
 export type Category = components["schemas"]["Category"];
