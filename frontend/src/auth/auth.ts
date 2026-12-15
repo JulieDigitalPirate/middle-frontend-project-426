@@ -1,5 +1,5 @@
 
-import type { components } from "./generated/api";
+import type { components } from "../generated/api";
 
 export type User = components["schemas"]["User"];
 export type AuthInput = components["schemas"]["AuthInput"];

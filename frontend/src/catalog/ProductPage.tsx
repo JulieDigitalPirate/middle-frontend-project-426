@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { getProduct } from "./catalog";
 import type { Product } from "./catalog";
-import "./home.css";
+import "../home/home.css";
 
 type Props = {
   onAddToCart: (product: Product) => void;

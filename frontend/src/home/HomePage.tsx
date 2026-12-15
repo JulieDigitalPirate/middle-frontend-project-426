@@ -1,8 +1,8 @@
 
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { getPromos } from "./catalog";
-import type { Promo } from "./catalog";
+import { getPromos } from "../catalog/catalog";
+import type { Promo } from "../catalog/catalog";
 
 import "./home.css";
 
